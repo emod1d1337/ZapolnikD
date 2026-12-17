@@ -1,0 +1,57 @@
+@base = http://localhost:3000/api
+# Replace placeholders locally. Do not commit real passwords or tokens.
+@adminJWT = REPLACE
+@clientJWT = REPLACE
+@refresh = REPLACE
+@staffId = REPLACE
+
+### Login (first admin created with CLI)
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{"login":"admin","password":"REPLACE_WITH_PASSWORD"}
+
+### Create venue employee
+POST {{base}}/admin/staff
+Authorization: Bearer {{adminJWT}}
+Content-Type: application/json
+
+{"login":"venue1","password":"REPLACE_WITH_PASSWORD","display_name":"Burger House","role":"venue","venue_id":"11111111-1111-1111-1111-111111111111"}
+
+### List staff
+GET {{base}}/admin/staff
+Authorization: Bearer {{adminJWT}}
+
+### Block staff
+PATCH {{base}}/admin/staff/{{staffId}}
+Authorization: Bearer {{adminJWT}}
+Content-Type: application/json
+
+{"is_active":false}
+
+### Register client
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{"login":"client1","password":"REPLACE_WITH_PASSWORD","display_name":"Клиент"}
+
+### Refresh (replace both tokens after success)
+POST {{base}}/auth/refresh
+Content-Type: application/json
+
+{"refresh_token":"{{refresh}}"}
+
+### Client profile
+GET {{base}}/client/me
+Authorization: Bearer {{clientJWT}}
+
+### Client orders
+GET {{base}}/client/orders?limit=50&offset=0
+Authorization: Bearer {{clientJWT}}
+
+### Logout
+POST {{base}}/auth/logout
+Authorization: Bearer {{clientJWT}}
+Content-Type: application/json
+
+{}

@@ -1,0 +1,2 @@
+PASS: account adapter 10 mock requests + error handling
+PASS: strict TypeScript compilation and 8 adapter routes + 403 handling (mock fetch, no real API).

@@ -1,0 +1,31 @@
+'use strict';
+const {test}=require('node:test');const assert=require('node:assert/strict');
+const {validateOrder,calculate,changeStatus,paymentAction}=require('../src/domain');
+const venue_id='11111111-1111-1111-1111-111111111111',item_id='bbbb0001-0000-0000-0000-000000000001';
+const body={venue_id,customer_name:' Анна ',customer_phone:'+77001234567',customer_address:'Астана, ул. Абая 1',payment_method:'cash',items:[{item_id,quantity:2}]};
+const order={status:'new',payment_status:'pending',payment_method:'cash',delivery_type:'delivery'};
+const rejects=(fn,status)=>assert.throws(fn,e=>e.status===status);
+test('valid order, trims strings and normalizes UUID',()=>{const b=validateOrder({...body,items:[{item_id:item_id.toUpperCase(),quantity:2}]});assert.equal(b.customer_name,'Анна');assert.equal(b.items[0].item_id,item_id);assert.equal(b.delivery_type,'delivery');});
+test('rejects absent body, array, missing fields',()=>{for(const b of [null,undefined,[],{}, {...body,customer_name:' '},{...body,customer_phone:42}])rejects(()=>validateOrder(b),400);});
+test('quantity bounds and types',()=>{for(const quantity of [0,-1,1.5,101,'2',null])rejects(()=>validateOrder({...body,items:[{item_id,quantity}]}),400);});
+test('duplicate items, case insensitive',()=>rejects(()=>validateOrder({...body,items:[{item_id,quantity:1},{item_id:item_id.toUpperCase(),quantity:1}]}),400));
+test('delivery address required, pickup address optional',()=>{rejects(()=>validateOrder({...body,customer_address:''}),400);assert.equal(validateOrder({...body,delivery_type:'pickup',customer_address:''}).customer_address,'');});
+test('invalid types, text lengths, null byte',()=>{for(const b of [{...body,delivery_type:'other'},{...body,payment_method:'card'},{...body,comment:'x'.repeat(2001)},{...body,customer_name:'a\0b'},{...body,venue_id:'wrong'}])rejects(()=>validateOrder(b),400);});
+test('precise multi-item money and delivery fee',()=>{const t=calculate({min_order_amount:'0.00',delivery_fee:'0.11'},[{price:'0.10',quantity:3},{price:'0.29',quantity:2}],'delivery');assert.equal(t.subtotal,0.88);assert.equal(t.total_amount,0.99);assert.equal(t.items[0].total,0.3);});
+test('pickup fee zero, minimum amount and overflow',()=>{assert.equal(calculate({min_order_amount:'0',delivery_fee:'500'},[{price:'2000',quantity:1}],'pickup').delivery_fee,0);rejects(()=>calculate({min_order_amount:'1500',delivery_fee:'500'},[{price:'100',quantity:1}],'delivery'),400);rejects(()=>calculate({min_order_amount:'0',delivery_fee:'0'},[{price:'99999999.99',quantity:2}],'pickup'),400);});
+test('cash delivery lifecycle, marks paid only at delivery',()=>{let o={...order};for(const status of ['confirmed','preparing','ready','delivering','delivered']){const r=changeStatus(o,status);assert.equal(r.changed,true);assert.equal(r.payment_status,status==='delivered'?'paid':'pending');o={...o,status,payment_status:r.payment_status};}rejects(()=>changeStatus(o,'cancelled'),409);});
+test('no skipping and no backward transitions',()=>{rejects(()=>changeStatus(order,'delivered'),409);rejects(()=>changeStatus({...order,status:'preparing'},'confirmed'),409);rejects(()=>changeStatus({...order,status:'ready'},'delivered'),409);});
+test('pickup skips courier, not cooking',()=>{const o={...order,delivery_type:'pickup',status:'ready'};rejects(()=>changeStatus(o,'delivering'),409);assert.equal(changeStatus(o,'delivered').payment_status,'paid');});
+test('online payment required, paid cancellation forbidden',()=>{const o={...order,payment_method:'online',payment_status:'awaiting'};rejects(()=>changeStatus(o,'confirmed'),409);assert.equal(changeStatus({...o,payment_status:'paid'},'confirmed').changed,true);rejects(()=>changeStatus({...o,payment_status:'paid'},'cancelled'),409);});
+test('customer cancellation and idempotent status',()=>{assert.equal(changeStatus(order,'cancelled','customer').changed,true);rejects(()=>changeStatus(order,'confirmed','customer'),403);rejects(()=>changeStatus({...order,status:'preparing'},'cancelled','customer'),409);assert.equal(changeStatus({...order,status:'cancelled'},'cancelled','customer').changed,false);assert.equal(changeStatus(order,'new').changed,false);});
+test('demo payment conditions and retry',()=>{const o={...order,payment_method:'online',payment_status:'awaiting'};assert.equal(paymentAction(o),true);assert.equal(paymentAction({...o,payment_status:'paid',status:'confirmed'}),false);rejects(()=>paymentAction({...o,status:'cancelled'}),409);rejects(()=>paymentAction(order),409);});
+test('QA BE-01: rejects invalid phone and address independently',()=>{
+ for(const customer_phone of ['123','+7700123456','+770012345678','abcdef','+7 700 123 45 6x','7'.repeat(51)])rejects(()=>validateOrder({...body,customer_phone}),400);
+ for(const customer_address of ['a','123456','Астана','    ','Абая\n1','а'.repeat(501)])rejects(()=>validateOrder({...body,customer_address}),400);
+ for(const customer_phone of ['+7 (700) 123-45-67','87001234567','77001234567'])assert.equal(validateOrder({...body,customer_phone}).customer_phone,customer_phone);
+});
+test('QA BE-01: delivery_address alias, conflict and pickup',()=>{
+ const {customer_address,...rest}=body;assert.equal(validateOrder({...rest,delivery_address:customer_address}).customer_address,customer_address);
+ rejects(()=>validateOrder({...rest,delivery_address:'a'}),400);rejects(()=>validateOrder({...body,delivery_address:'Другой адрес 2'}),400);
+ assert.equal(validateOrder({...rest,delivery_type:'pickup'}).customer_address,'');
+});

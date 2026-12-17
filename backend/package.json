@@ -1,0 +1,31 @@
+{
+  "name": "zhyldam-delivery-backend",
+  "version": "1.8.1",
+  "private": true,
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js",
+    "test": "node --test tests/domain.test.js tests/db-contract.test.js tests/auth.test.js tests/source-contract.test.js tests/staff-actions.test.js tests/staff-demo.test.js tests/account-security.test.js tests/account-service.test.js",
+    "test:integration": "node --test tests/integration.test.js",
+    "test:schema": "node --test tests/schema.test.js",
+    "db:init": "node scripts/db-init.js",
+    "staff:token": "node scripts/staff-token.js",
+    "staff:demo": "node scripts/staff-demo.js",
+    "admin:bootstrap": "node scripts/bootstrap-admin.js",
+    "test:auth-integration": "node --test tests/account-integration.test.js",
+    "test:qa-local": "node --test tests/domain.test.js tests/db-contract.test.js tests/auth.test.js tests/source-contract.test.js tests/staff-actions.test.js tests/staff-demo.test.js tests/account-security.test.js tests/account-service.test.js tests/multi-venue-local.test.js",
+    "test:release-integration": "node --test tests/v8-release-integration.test.js",
+    "test:push-map": "node --test tests/push-map.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mssql": "^11.0.1",
+    "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  }
+}

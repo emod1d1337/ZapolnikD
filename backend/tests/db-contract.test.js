@@ -1,0 +1,4 @@
+'use strict';
+const {test}=require('node:test');const assert=require('node:assert/strict');const {normalizeRow,bindParams}=require('../src/db-contract');
+test('SQL Server row conversion preserves V5 API types',()=>{assert.deepEqual(normalizeRow({id:'AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA',price:1800.1,rating:4.7,is_open:true,customer_name:'Астана',category_id:null}),{id:'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',price:'1800.10',rating:'4.7',is_open:true,customer_name:'Астана',category_id:null});});
+test('parameters are bound separately from query text, including Unicode and null',()=>{const actual=[];const request={input:(...args)=>actual.push(args)};const sql={Int:'int',Bit:'bit',Decimal:(p,s)=>`decimal(${p},${s})`,NVarChar:n=>`nvarchar(${n})`};bindParams(request,sql,["Астана'",100,1800.1,null,true]);assert.deepEqual(actual,[['p1','nvarchar(7)',"Астана'"],['p2','int',100],['p3','decimal(10,2)',1800.1],['p4','nvarchar(20)',null],['p5','bit',true]]);});
