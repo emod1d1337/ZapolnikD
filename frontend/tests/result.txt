@@ -1,0 +1,148 @@
+
+> zhyldam-pwa@1.5.1 test
+> node --experimental-transform-types --test tests/*.test.mjs
+
+TAP version 13
+# (node:1750) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: HTTP: каталог → меню → корзина → POST заказа → статус
+ok 1 - HTTP: каталог → меню → корзина → POST заказа → статус
+  ---
+  duration_ms: 125.451901
+  type: 'test'
+  ...
+# Subtest: Корзина: удаление, нулевая сумма, предел количества, недоступная позиция
+ok 2 - Корзина: удаление, нулевая сумма, предел количества, недоступная позиция
+  ---
+  duration_ms: 1.647859
+  type: 'test'
+  ...
+# Subtest: BUG-03: сохранение режима, ID и токена при F5, без контактных данных
+ok 3 - BUG-03: сохранение режима, ID и токена при F5, без контактных данных
+  ---
+  duration_ms: 0.769584
+  type: 'test'
+  ...
+# Subtest: BUG-04: телефон и адрес
+ok 4 - BUG-04: телефон и адрес
+  ---
+  duration_ms: 3.197865
+  type: 'test'
+  ...
+# Subtest: BUG-05: отмена только new/confirmed и неоплаченный
+ok 5 - BUG-05: отмена только new/confirmed и неоплаченный
+  ---
+  duration_ms: 0.57501
+  type: 'test'
+  ...
+# (node:1751) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Два заведения: добавление, смена вкладки, перезагрузка, изоляция аккаунтов
+ok 6 - Два заведения: добавление, смена вкладки, перезагрузка, изоляция аккаунтов
+  ---
+  duration_ms: 5.350831
+  type: 'test'
+  ...
+# Subtest: Миграция корзины предыдущей версии, очистка только выбранного заведения
+ok 7 - Миграция корзины предыдущей версии, очистка только выбранного заведения
+  ---
+  duration_ms: 0.928546
+  type: 'test'
+  ...
+# Subtest: Отдельные POST заказов: только блюда своего заведения, после успеха очищается только его корзина
+ok 8 - Отдельные POST заказов: только блюда своего заведения, после успеха очищается только его корзина
+  ---
+  duration_ms: 78.994507
+  type: 'test'
+  ...
+# Subtest: Стоп-лист и удалённые позиции: нельзя увеличить недоступное блюдо, уменьшение разрешено
+ok 9 - Стоп-лист и удалённые позиции: нельзя увеличить недоступное блюдо, уменьшение разрешено
+  ---
+  duration_ms: 0.657594
+  type: 'test'
+  ...
+# Subtest: Поиск блюд по всему каталогу, категории, название заведения и доступность
+ok 10 - Поиск блюд по всему каталогу, категории, название заведения и доступность
+  ---
+  duration_ms: 1.694135
+  type: 'test'
+  ...
+# Subtest: Гость сохраняет токены двух заказов после F5, обновление одного не затирает второй
+ok 11 - Гость сохраняет токены двух заказов после F5, обновление одного не затирает второй
+  ---
+  duration_ms: 0.864584
+  type: 'test'
+  ...
+# Subtest: Оформление: выбранная непустая корзина, иначе другая непустая корзина
+ok 12 - Оформление: выбранная непустая корзина, иначе другая непустая корзина
+  ---
+  duration_ms: 56.899959
+  type: 'test'
+  ...
+# (node:1755) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: V8: login, register, профиль, создание заказа и демо-оплата с JWT
+ok 13 - V8: login, register, профиль, создание заказа и демо-оплата с JWT
+  ---
+  duration_ms: 99.856956
+  type: 'test'
+  ...
+# Subtest: V8: single-flight refresh и замена обоих токенов
+ok 14 - V8: single-flight refresh и замена обоих токенов
+  ---
+  duration_ms: 22.864816
+  type: 'test'
+  ...
+# Subtest: V8: 403 не вызывает refresh, отклонённый refresh завершает сессию
+ok 15 - V8: 403 не вызывает refresh, отклонённый refresh завершает сессию
+  ---
+  duration_ms: 4.148345
+  type: 'test'
+  ...
+# Subtest: V8: staff JWT, разрешённые действия, назначение курьера, стоп-лист
+ok 16 - V8: staff JWT, разрешённые действия, назначение курьера, стоп-лист
+  ---
+  duration_ms: 2.914649
+  type: 'test'
+  ...
+# Subtest: V8: управление аккаунтами и выход
+ok 17 - V8: управление аккаунтами и выход
+  ---
+  duration_ms: 17.380898
+  type: 'test'
+  ...
+# (node:1783) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: PWA: корзина сохраняется по заведению и аккаунту, неправильные количества отбрасываются
+ok 18 - PWA: корзина сохраняется по заведению и аккаунту, неправильные количества отбрасываются
+  ---
+  duration_ms: 1.596422
+  type: 'test'
+  ...
+# Subtest: PWA: офлайн-запись не отправляет HTTP-запрос
+ok 19 - PWA: офлайн-запись не отправляет HTTP-запрос
+  ---
+  duration_ms: 1.459659
+  type: 'test'
+  ...
+# Subtest: PWA: manifest и все три иконки существуют, размеры совпадают
+ok 20 - PWA: manifest и все три иконки существуют, размеры совпадают
+  ---
+  duration_ms: 24.512626
+  type: 'test'
+  ...
+# Subtest: PWA: генерация versioned worker, кеш публичных GET, исключение приватных API и записей
+ok 21 - PWA: генерация versioned worker, кеш публичных GET, исключение приватных API и записей
+  ---
+  duration_ms: 116.973737
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 996.981455
